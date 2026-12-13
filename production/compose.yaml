@@ -1,0 +1,32 @@
+name: iotbreaker-reports
+services:
+  reports:
+    build:
+      context: .
+    user: "${REPORT_UID:?Run manage.py init as a non-root user and load state/runtime.env}"
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8890:8890"
+    environment:
+      REPORT_MAX_AGE_HOURS: "${REPORT_MAX_AGE_HOURS:-720}"
+    volumes:
+      - type: bind
+        source: ./state
+        target: /state
+        read_only: true
+        bind:
+          create_host_path: false
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    pids_limit: 48
+    mem_limit: 192m
+    cpus: 1
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=8m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

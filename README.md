@@ -22,6 +22,11 @@
 
 </div>
 
+> **Production scope — read-only reporting.** See the [deployment and rollback guide](production/README.md).
+> The production image displays signed severity totals from completed v4 JSON reports.
+> It does not contain the assessment engine, raw database, plugins, credentials lists or an execution queue.
+> The legacy HTTP service is retired. Stop existing processes before upgrading. The CLI sections below describe the historical tool, outside this deployment.
+
 ---
 
 > **Legal Disclaimer.** IoTBreaker is designed exclusively for authorized security assessments, penetration testing engagements, and academic research. Use of this tool against systems without explicit written authorization from the system owner is illegal and strictly prohibited. The authors assume no liability for misuse or damage caused by this software.
@@ -60,7 +65,7 @@ IoTBreaker/
 │   ├── compliance.py           # OWASP / NIST / IEC 62443 compliance mapping
 │   ├── engagement.py           # Engagement metadata & time-window enforcement
 │   ├── database.py             # SQLite session/finding persistence
-│   └── api.py                  # REST API server (Flask, /api/v1/)
+│   └── api.py                  # Retired HTTP interface (410)
 ├── modules/
 │   ├── discovery/
 │   │   ├── discovery.py        # ARP, ICMP, TCP, mDNS, SSDP/UPnP sweep
@@ -207,7 +212,7 @@ cp env.example .env
 |---|---|
 | `requests`, `urllib3` | HTTP client and TLS warning control |
 | `pyyaml` | YAML configuration files |
-| `flask` | Local REST API (`--serve`) |
+| `flask` | Compatibility response for retired WSGI deployments |
 | `paramiko` | SSH client used by credential checks |
 | `paho-mqtt` | MQTT client used by protocol checks |
 | `shodan` | Shodan API client |
@@ -404,7 +409,7 @@ IoTBreaker is a professional security tool intended for use by:
 - **`core/compliance.py`** — maps findings to OWASP IoT, NIST 800-213, IEC 62443, ETSI EN 303 645, and CIS Controls frameworks
 - **`core/engagement.py`** — engagement metadata (client name, authorized CIDRs, time-window enforcement)
 - **`core/database.py`** — SQLite persistence for sessions, devices, and findings with upsert support
-- **`core/api.py`** — REST API server (`--serve`, `--port`, `--host`) with endpoints for sessions, findings, and async scan jobs
+- **`core/api.py`** — historical v4.0.0 REST interface, retired in this branch
 
 ### Enhanced Reporting
 - **Delta reports** (`--compare previous.json`) — new / resolved / changed findings since a prior scan
@@ -438,17 +443,9 @@ python3 iotbreaker.py audit --network 192.168.1.0/24 \
   --format html
 ```
 
-### REST API
-```bash
-# Start the API server
-python3 iotbreaker.py --serve --port 5000
+### Reporting in production
 
-# Query sessions
-curl http://localhost:5000/api/v1/sessions
-
-# Get findings for a session
-curl http://localhost:5000/api/v1/sessions/<session_id>
-```
+[Use the isolated reporting service](production/README.md) for the read-only dashboard, the aggregate JSON endpoint and monitoring. The previous session, raw finding and job endpoints have been removed. The old `--serve` entry point exits without listening. The legacy WSGI factory returns HTTP 410 for all requests.
 
 ### New CLI Flags
 
@@ -461,9 +458,9 @@ curl http://localhost:5000/api/v1/sessions/<session_id>
 | `--compare FILE` | Generate a delta report against a previous JSON scan |
 | `--engagement FILE` | Load engagement metadata (YAML) |
 | `--db FILE` | SQLite database path for persistent results |
-| `--serve` | Start REST API server after scan |
-| `--port N` | REST API port (default: 5000) |
-| `--host ADDR` | REST API bind address (default: 127.0.0.1) |
+| `--serve` | Retired, exits without starting a service |
+| `--port N` | Legacy option, ignored by the retired service |
+| `--host ADDR` | Legacy option, ignored by the retired service |
 
 ---
 
@@ -478,7 +475,7 @@ mypy
 python -m pytest tests/ -v
 ```
 
-The suite is 239 tests. It covers configuration, the engine (scope and thread caps), engagement, SQLite, the REST API, reporting and SIEM export, the CLI parser, and the discovery, scan, fingerprint, protocol-check, and firmware interfaces.
+The offline suite covers configuration, the engine (scope and thread caps), engagement, SQLite, the REST API, reporting and SIEM export, the CLI parser, and the discovery, scan, fingerprint, protocol-check, and firmware interfaces.
 
 ---
 
