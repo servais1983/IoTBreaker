@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'; worker-src 'none'">
+  <meta name="theme-color" content="#102d36">
+  <title>IoTBreaker · Pentest Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="lab.css">
+  <script defer src="catalogue.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="lab.js"></script>
+</head>
+<body>
+  <header id="head"></header>
+  <main id="main" class="wrap" tabindex="-1"><noscript>Activez JavaScript pour ouvrir les exercices hors ligne.</noscript></main>
+  <footer class="wrap">
+    <span>IoTBreaker · Pentest Lab 1.0</span>
+    <span>Simulation locale · Données fictives</span>
+    <button class="link" data-action="help">Guide de l’exercice</button>
+  </footer>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <dialog id="dialog" aria-labelledby="modal-heading"></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
