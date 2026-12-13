@@ -28,6 +28,10 @@
 
 ---
 
+## Pentest Lab · Offline team exercises
+
+[Open the French training guide](lab/README.md) for four synthetic IoT tabletop exercises, evidence review, Red/Blue handoffs and printable retest reports. Open `lab/index.html` from a local copy or build the single-file edition with `python3 lab/build.py`. The lab runs offline and has no connection to real devices or the assessment engine. The installation instructions below apply to the historical CLI.
+
 ## Overview
 
 IoTBreaker is a professional-grade, modular penetration testing framework purpose-built for IoT infrastructure. It consolidates device discovery, port scanning, protocol-level vulnerability assessment, credential auditing, CVE exploitation, firmware analysis, and executive reporting into a single coherent command-line interface.
