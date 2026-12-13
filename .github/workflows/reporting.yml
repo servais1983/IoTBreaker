@@ -1,0 +1,59 @@
+name: Reporting production
+on:
+  pull_request:
+    paths:
+      - "production/**"
+      - "core/api.py"
+      - "tests/test_api.py"
+      - ".github/workflows/reporting.yml"
+  push:
+    branches: [main]
+    paths:
+      - "production/**"
+      - "core/api.py"
+      - ".github/workflows/reporting.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reporting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            production
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Validate signed aggregates and access controls
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r requirements.txt
+          python -m unittest -v
+      - name: Generate isolated test data
+        run: |
+          python manage.py init
+          python manage.py demo
+          python manage.py verify
+      - name: Validate least-privilege container
+        run: |
+          docker compose --env-file state/runtime.env config --quiet
+          docker compose --env-file state/runtime.env up --build --wait --wait-timeout 90 -d
+          docker compose --env-file state/runtime.env exec -T reports python -c "import os; assert os.getuid()!=0; assert not os.access('/state',os.W_OK); assert not os.access('/app',os.W_OK); assert not os.path.exists('/app/manage.py')"
+          python smoke.py
+          python manage.py rotate-token
+          python smoke.py
+          docker compose --env-file state/runtime.env restart
+          docker compose --env-file state/runtime.env up --wait --wait-timeout 90 -d
+          python smoke.py
+      - name: Stop test container
+        if: always() && hashFiles('production/state/runtime.env') != ''
+        run: docker compose --env-file state/runtime.env down

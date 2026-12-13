@@ -1,8 +1,8 @@
 # IoTBreaker v4.0.0 — Production gaps
 
-Status date: 2026-11-07.
+Historical inventory dated 2026-11-07. The production boundary has since changed.
 
-Eight of the ten gaps tracked here shipped in v4.0.0. Two remain deferred. Each implemented section below describes the code that exists now. Older notes that said the feature was missing have been removed so they no longer contradict the status banner.
+Eight of the ten gaps tracked here shipped in v4.0.0. Two remain deferred. This inventory is not a production approval of the original engine.
 
 ## G1 — Engagement management — Implemented
 
@@ -14,9 +14,9 @@ Eight of the ten gaps tracked here shipped in v4.0.0. Two remain deferred. Each 
 
 PostgreSQL is not implemented. SQLite is the shipped store.
 
-## G3 — REST API — Implemented
+## G3 — Remote API — Retired after v4.0.0
 
-`core/api.py` is a Flask app. Endpoints: `GET /api/v1/health`, `GET /api/v1/sessions`, `GET /api/v1/sessions/<id>`, `GET /api/v1/findings`, `POST /api/v1/scan`, `GET /api/v1/scan/<job_id>`. Flags: `--serve`, `--host` (default `127.0.0.1`), `--port` (default `8888`). Flask is a project dependency.
+The unauthenticated service was withdrawn. The old launcher exits and the compatibility WSGI application responds with HTTP 410. The [reporting profile](../production/README.md) serves authenticated, aggregated snapshots. There is no remote execution, raw inventory or job management in this profile.
 
 ## G4 — Delta reports — Implemented
 
@@ -52,7 +52,7 @@ Discovery and scanning are IP-based. Zigbee, Z-Wave, BLE, Wi-Fi, and LoRaWAN are
 |---|---|---|
 | G1 | Engagement management | Implemented |
 | G2 | SQLite persistence | Implemented |
-| G3 | Flask API | Implemented |
+| G3 | Flask API | Retired, see the reporting profile |
 | G4 | Delta reports | Implemented |
 | G5 | Active OT/ICS clients | Deferred |
 | G6 | Wireless protocols | Deferred |

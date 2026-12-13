@@ -78,4 +78,17 @@ firmwares/
 
 # Données de test
 test_data/
-samples/ 
+samples/
+
+# Local report publisher and private exports
+/production/state/
+/production/*.token
+/production/*.json
+/reports/
+iotbreaker_*.json
+iotbreaker_*.html
+iotbreaker_*.pdf
+iotbreaker_*.txt
+*.db
+*.db-wal
+*.db-shm
